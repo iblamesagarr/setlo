@@ -1,0 +1,11 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/binaries/*.exe
+.setlo-cache/
+ai_config.json
+playwright-report/
+test-results/
+*.local
+.DS_Store
+Thumbs.db

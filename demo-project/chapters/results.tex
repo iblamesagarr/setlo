@@ -1,0 +1,24 @@
+\section{Sample Results}
+\label{sec:results}
+Table~\ref{tab:bench} illustrates a booktabs table that passes Submission Check.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Example build timing on cached packages.}
+  \label{tab:bench}
+  \begin{tabular}{lrr}
+    \toprule
+    Mode & Passes & Duration \\
+    \midrule
+    Draft (\verb|-r 0|) & 1 & 0.4 s \\
+    Full compile & 2 & 0.7 s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Inline math such as $\alpha + \beta = \gamma$ and displayed equations work out of the box:
+\begin{equation}
+  E = mc^2
+  \label{eq:energy}
+\end{equation}
+See Equation~\ref{eq:energy} and~\cite{lamport1994} for further reading.

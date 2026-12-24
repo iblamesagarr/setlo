@@ -1,0 +1,326 @@
+[
+  {
+    "id": "pdftex_unicode_primitive",
+    "severity": "error",
+    "title": "pdfTeX-only Unicode command",
+    "patterns": ["\\pdfglyphtounicode"],
+    "explanation": "Commands like \\input{glyphtounicode} and \\pdfgentounicode=1 only exist in pdfTeX. Tectonic uses XeTeX, which already writes Unicode PDFs natively.",
+    "suggestion": "Guard those lines with \\ifdefined\\pdfgentounicode ... \\fi so the file compiles on both Tectonic and Overleaf.",
+    "fixKind": "guard_pdftex_unicode"
+  },
+  {
+    "id": "pdftex_gentounicode",
+    "severity": "error",
+    "title": "pdfTeX-only \\pdfgentounicode",
+    "patterns": ["\\pdfgentounicode"],
+    "explanation": "\\pdfgentounicode is a pdfTeX primitive and is undefined in XeTeX/Tectonic. Unicode text extraction already works automatically.",
+    "suggestion": "Wrap \\pdfgentounicode=1 in \\ifdefined\\pdfgentounicode ... \\fi.",
+    "fixKind": "guard_pdftex_unicode"
+  },
+  {
+    "id": "missing_sty_package",
+    "severity": "error",
+    "title": "Missing LaTeX package (.sty)",
+    "patterns": ["File `", ".sty' not found"],
+    "explanation": "The package file requested by \\usepackage{...} could not be found. Package names are case-sensitive in Tectonic.",
+    "suggestion": "Double-check spelling and capitalization of the package name.",
+    "fixKind": "lowercase_package"
+  },
+  {
+    "id": "missing_cls_class",
+    "severity": "error",
+    "title": "Missing document class (.cls)",
+    "patterns": ["File `", ".cls' not found"],
+    "explanation": "The document class referenced by \\documentclass{...} is missing from the project folder and TeX bundle.",
+    "suggestion": "Copy the .cls file into your project folder or switch to a standard class like article or report.",
+    "fixKind": null
+  },
+  {
+    "id": "missing_image_file",
+    "severity": "error",
+    "title": "Missing image or input file",
+    "patterns": ["File `", "' not found"],
+    "explanation": "LaTeX could not find a file referenced by \\includegraphics, \\input, or \\include.",
+    "suggestion": "Confirm the relative path and file extension match a file inside your project folder.",
+    "fixKind": null
+  },
+  {
+    "id": "unable_to_load_picture",
+    "severity": "error",
+    "title": "Unreadable image file",
+    "patterns": ["Unable to load picture or PDF file"],
+    "explanation": "The image path exists or was requested, but Tectonic could not decode it as a valid PNG, JPEG, or PDF.",
+    "suggestion": "Re-export the image as PNG, JPG, or vector PDF and verify the file path.",
+    "fixKind": null
+  },
+  {
+    "id": "mismatched_end_env",
+    "severity": "error",
+    "title": "Mismatched \\begin and \\end",
+    "patterns": ["ended by \\end{"],
+    "explanation": "An environment was closed with the wrong \\end{...} name, or an inner environment was left unclosed.",
+    "suggestion": "Match the \\end{...} name to the open \\begin{...} environment.",
+    "fixKind": "fix_end_env"
+  },
+  {
+    "id": "undefined_environment",
+    "severity": "error",
+    "title": "Undefined environment",
+    "patterns": ["Environment ", " undefined"],
+    "explanation": "LaTeX does not recognize this \\begin{...} environment yet—usually because its package is missing or misspelled.",
+    "suggestion": "Load the package that provides it (for example amsmath for align, or booktabs for rules).",
+    "fixKind": null
+  },
+  {
+    "id": "undefined_control_sequence",
+    "severity": "error",
+    "title": "Undefined command",
+    "patterns": ["Undefined control sequence"],
+    "explanation": "LaTeX encountered a backslash command it does not know—often a typo or a missing \\usepackage.",
+    "suggestion": "Check the command spelling or add the package that defines it in your preamble.",
+    "fixKind": null
+  },
+  {
+    "id": "missing_dollar",
+    "severity": "error",
+    "title": "Missing $ (math mode mismatch)",
+    "patterns": ["Missing $ inserted"],
+    "explanation": "A math symbol (like _, ^, \\alpha, or \\frac) appeared outside math mode, or a $ sign was left unclosed.",
+    "suggestion": "Wrap math expressions in $...$ or escape literal underscores as \\_ in plain text.",
+    "fixKind": null
+  },
+  {
+    "id": "bad_math_delimiter",
+    "severity": "error",
+    "title": "Unmatched math delimiter",
+    "patterns": ["Display math should end with $$"],
+    "explanation": "A display math block opened with $$ or \\[ was closed incorrectly.",
+    "suggestion": "Close $$...$$ with $$ and \\[...\\] with \\] (or use the equation environment).",
+    "fixKind": null
+  },
+  {
+    "id": "missing_right_brace",
+    "severity": "error",
+    "title": "Missing closing brace }",
+    "patterns": ["Missing } inserted"],
+    "explanation": "A { brace was opened without a matching } before the end of a command, math group, or document.",
+    "suggestion": "Count { and } pairs on this line and the lines just above it.",
+    "fixKind": null
+  },
+  {
+    "id": "extra_right_brace",
+    "severity": "error",
+    "title": "Extra closing brace }",
+    "patterns": ["Too many }'s"],
+    "explanation": "There is an extra } with no matching opening { earlier on the line or group.",
+    "suggestion": "Remove the stray } or check whether an earlier { was accidentally deleted.",
+    "fixKind": null
+  },
+  {
+    "id": "extra_endgroup",
+    "severity": "error",
+    "title": "Extra } or \\endgroup",
+    "patterns": ["Extra }, or forgotten \\endgroup"],
+    "explanation": "A group or environment closed unexpectedly—often caused by an extra } inside a command argument or table cell.",
+    "suggestion": "Check brace balance right before the flagged line.",
+    "fixKind": null
+  },
+  {
+    "id": "missing_left_brace",
+    "severity": "error",
+    "title": "Missing opening brace {",
+    "patterns": ["Missing { inserted"],
+    "explanation": "A command, subscript, or superscript expected a { group that was missing.",
+    "suggestion": "Wrap multi-character subscripts/superscripts or command arguments in {...}.",
+    "fixKind": null
+  },
+  {
+    "id": "missing_begin_document",
+    "severity": "error",
+    "title": "Text before \\begin{document}",
+    "patterns": ["Missing \\begin{document}"],
+    "explanation": "Printable text or a typo appeared in the preamble before \\begin{document}.",
+    "suggestion": "Move body text below \\begin{document}, or fix stray characters in the preamble.",
+    "fixKind": null
+  },
+  {
+    "id": "missing_item",
+    "severity": "error",
+    "title": "Possible missing \\item",
+    "patterns": ["perhaps a missing \\item"],
+    "explanation": "A list environment (itemize, enumerate, or description) has text without an \\item command.",
+    "suggestion": "Add \\item before each entry inside the list, or check that the list is not empty.",
+    "fixKind": null
+  },
+  {
+    "id": "lonely_item",
+    "severity": "error",
+    "title": "\\item outside a list",
+    "patterns": ["Lonely \\item"],
+    "explanation": "An \\item appeared outside itemize, enumerate, or description.",
+    "suggestion": "Wrap the items in \\begin{itemize} ... \\end{itemize} or remove the stray \\item.",
+    "fixKind": null
+  },
+  {
+    "id": "misplaced_alignment_tab",
+    "severity": "error",
+    "title": "Unescaped & character",
+    "patterns": ["Misplaced alignment tab character &"],
+    "explanation": "A bare & is reserved for splitting columns in tables and align environments. In regular text it must be escaped.",
+    "suggestion": "Replace & with \\& when you want a literal ampersand.",
+    "fixKind": "escape_ampersand"
+  },
+  {
+    "id": "extra_alignment_tab",
+    "severity": "error",
+    "title": "Too many & columns in row",
+    "patterns": ["Extra alignment tab has been changed to \\cr"],
+    "explanation": "A table or matrix row contains more & column separators than declared in the column format (like {lcc}).",
+    "suggestion": "Add the missing column specifier or remove the extra & on this row.",
+    "fixKind": null
+  },
+  {
+    "id": "missing_number",
+    "severity": "error",
+    "title": "Missing number",
+    "patterns": ["Missing number, treated as zero"],
+    "explanation": "A command expecting a number or length (like width=... or \\vspace{...}) received text or an empty value.",
+    "suggestion": "Supply a numeric value with units such as 10pt, 1cm, or 0.8\\linewidth.",
+    "fixKind": null
+  },
+  {
+    "id": "illegal_unit",
+    "severity": "error",
+    "title": "Invalid length unit",
+    "patterns": ["Illegal unit of measure"],
+    "explanation": "A spacing or size command used an unrecognized unit (or forgot units like pt, mm, cm, em, in).",
+    "suggestion": "Append a valid unit such as pt, mm, cm, in, em, or \\linewidth.",
+    "fixKind": null
+  },
+  {
+    "id": "double_script",
+    "severity": "error",
+    "title": "Double subscript or superscript",
+    "patterns": ["Double subscript"],
+    "explanation": "Two _ subscripts appeared directly next to each other (like x_a_b) without grouping.",
+    "suggestion": "Group them with braces, e.g. x_{a_b} or {x_a}_b.",
+    "fixKind": null
+  },
+  {
+    "id": "double_superscript",
+    "severity": "error",
+    "title": "Double superscript",
+    "patterns": ["Double superscript"],
+    "explanation": "Two ^ superscripts appeared directly next to each other (like x^2^3) without grouping.",
+    "suggestion": "Group them with braces, e.g. x^{2^3} or {x^2}^3.",
+    "fixKind": null
+  },
+  {
+    "id": "runaway_argument",
+    "severity": "error",
+    "title": "Unclosed command argument",
+    "patterns": ["Runaway argument?"],
+    "explanation": "A command or environment kept reading for a closing } across a blank line or until the end of the file.",
+    "suggestion": "Look just above the reported line for a missing closing brace }.",
+    "fixKind": null
+  },
+  {
+    "id": "only_in_preamble",
+    "severity": "error",
+    "title": "Command only allowed in preamble",
+    "patterns": ["Can be used only in preamble"],
+    "explanation": "A setup command like \\usepackage or \\newcommand was placed after \\begin{document}.",
+    "suggestion": "Move it above \\begin{document}.",
+    "fixKind": null
+  },
+  {
+    "id": "two_documentclass",
+    "severity": "error",
+    "title": "Duplicate \\documentclass",
+    "patterns": ["Two \\documentclass"],
+    "explanation": "A project can only declare \\documentclass once (in the main entry file).",
+    "suggestion": "Remove the extra \\documentclass from included files.",
+    "fixKind": null
+  },
+  {
+    "id": "caption_outside_float",
+    "severity": "error",
+    "title": "\\caption outside figure or table",
+    "patterns": ["\\caption outside float"],
+    "explanation": "\\caption can only be used inside a float environment such as figure or table.",
+    "suggestion": "Wrap the content and \\caption in \\begin{figure}...\\end{figure} or \\begin{table}...\\end{table}.",
+    "fixKind": null
+  },
+  {
+    "id": "undefined_citation",
+    "severity": "warning",
+    "title": "Undefined citation",
+    "patterns": ["LaTeX Warning: Citation `", "undefined"],
+    "explanation": "A \\cite{...} key was not found in any bibliography file, or bibliography output needs another pass.",
+    "suggestion": "Check the BibTeX key spelling or add the entry in Reference Desk.",
+    "fixKind": null
+  },
+  {
+    "id": "undefined_reference",
+    "severity": "warning",
+    "title": "Undefined cross-reference",
+    "patterns": ["LaTeX Warning: Reference `", "undefined"],
+    "explanation": "A \\ref{...} or \\eqref{...} points to a \\label{...} that does not exist yet.",
+    "suggestion": "Check that the matching \\label{...} exists and compile again.",
+    "fixKind": null
+  },
+  {
+    "id": "multiply_defined_label",
+    "severity": "warning",
+    "title": "Duplicate \\label name",
+    "patterns": ["multiply defined"],
+    "explanation": "Two sections, figures, or equations share the same \\label{...} key, so references may point to the wrong one.",
+    "suggestion": "Give each \\label{...} a unique name.",
+    "fixKind": null
+  },
+  {
+    "id": "overfull_hbox",
+    "severity": "warning",
+    "title": "Line overflows margin (Overfull \\hbox)",
+    "patterns": ["Overfull \\hbox"],
+    "explanation": "A line, URL, or table sticks out past the right margin, which reviewers and submission checks flag.",
+    "suggestion": "Shorten wording, wrap long URLs with \\url{...}, or adjust table column widths.",
+    "fixKind": null
+  },
+  {
+    "id": "missing_character",
+    "severity": "info",
+    "title": "Missing font glyph",
+    "patterns": ["Missing character: There is no "],
+    "explanation": "The active font does not contain a Unicode symbol used in your text, so it may vanish or render as blank.",
+    "suggestion": "Replace the symbol with a LaTeX command or choose a font supporting that glyph.",
+    "fixKind": null
+  },
+  {
+    "id": "underfull_hbox",
+    "severity": "info",
+    "title": "Loose spacing on line (Underfull \\hbox)",
+    "patterns": ["Underfull \\hbox"],
+    "explanation": "LaTeX had to stretch spaces on a line—usually harmless, often caused by manual \\\\ line breaks.",
+    "suggestion": "Leave a blank line for a new paragraph instead of forcing \\\\ in prose.",
+    "fixKind": null
+  },
+  {
+    "id": "missing_multirow",
+    "severity": "error",
+    "title": "Missing \\usepackage{multirow} or malformed \\multirow call",
+    "patterns": ["\\multirow"],
+    "explanation": "This document uses \\multirow without loading the multirow package, or calls it without its 3 required arguments ({rows}{width}{content}).",
+    "suggestion": "Load \\usepackage{multirow} in the preamble and write \\multirow{2}{*}{Text}.",
+    "fixKind": null
+  },
+  {
+    "id": "env_figure_undefined",
+    "severity": "error",
+    "title": "Environment `figure` is not defined by this class",
+    "patterns": ["Environment figure undefined"],
+    "explanation": "Minimal or resume document classes (like res.cls) omit floating environments such as figure.",
+    "suggestion": "Use \\includegraphics directly inside a center block or switch to \\documentclass{article}.",
+    "fixKind": null
+  }
+]

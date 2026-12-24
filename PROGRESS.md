@@ -1,0 +1,80 @@
+# Setlo Progress
+
+## Done
+- **Phase 0 — Tool setup & empty Tauri 2 app** (confirmed opening).
+- **Phase 1 — Open folder, file tree, tabs, editor, save** (confirmed working).
+- **Phase 2 — Tectonic `0.17.0` sidecar compile, offline PDF.js `6.5.438` preview, modernized proofing-desk UI** (confirmed working; cached resume compiles in `~700 ms`).
+- **Phase 3 — SyncTeX jump, completion, snippets, safe inline PDF editing** (confirmed working).
+- **Phase 4 — Error Coach** (34 plain-language rules, deterministic safe fixes, `samples/broken/`, raw log toggle).
+- **Phase 5 — Submission Check + UX upgrades** (all 10 rules with passing & failing tests, 3 editable profiles, Document Outline, inline New File creator, `Ctrl+Shift+P` Command Palette).
+- **Phase 6 — Reference Desk** (built & passing tests; awaiting user run confirmation)
+  - Rust: `src-tauri/src/refs.rs` (`audit_references`, `lookup_doi_bibtex` via system `curl` + strict DOI validation + `CREATE_NO_WINDOW`, `append_bib_entry` with duplicate-key guard and atomic write).
+  - Frontend: `src/refs/` (`types.ts`, `api.ts`, `ReferenceDesk.tsx`) wired into the **References** rail icon — always lets user review/edit BibTeX before saving, flags duplicates, unused entries, and missing citations, one-click **Cite** inserts `\cite{key}` at cursor.
+- **Phase 7 — Table & Equation Builders + 3 Original Templates** (built & passing tests + real Tectonic compiles; awaiting user run confirmation)
+  - Frontend: `src/builders/` (`tableBuilder.ts`, `equationBuilder.ts`, `templates.ts`, `BuildersModal.tsx` + unit tests).
+  - Verified all 3 templates compile with **zero edits** using bundled Tectonic `0.17.0`: `report` (`EXIT=0`, 31.0 KB), `paper` (`EXIT=0`, 27.4 KB), `resume` (`EXIT=0`, 13.7 KB in `560 ms`).
+- **Phase 8 — Build Timeline + Matching Warm Dark Theme** (built & passing tests; awaiting user run confirmation)
+  - Rust: `src-tauri/src/history.rs` (`list_snapshots`, `compare_snapshots`, LCS line diff + page count delta, auto-saved outside mutex on every successful compile; currently stores per-project JSON in app data dir with zero new crates).
+  - Frontend: `src/history/` (`types.ts`, `api.ts`, `BuildTimeline.tsx`) wired into **History** rail icon.
+  - Matching warm proofing-desk **dark theme** (`data-theme="dark"` CSS variables covering shell, CodeMirror editor, syntax tokens, modals, PDF desk, persisted in `localStorage`).
+- **Editorial Studio UI Overhaul** (zero new dependencies)
+  - Re-architected the shell from boxed IDE stripes into 3 softly-elevated floating cards (`12px` radius, `8px` canvas gaps) inside a borderless outer studio frame: unified left rail+drawer card with live status dots (`Check` pass/fail, `Refs` issues), manuscript editor card with floating pill tabs and `Sync PDF` pill, and dot-grid PDF proofing stage with floating pill dock.
+  - Replaced crowded header buttons with a borderless single-row studio header: wordmark + breadcrumb pill, centered `Run a command…` (`Ctrl+Shift+P`) trigger pill, compact segmented tool capsule (`Builders | Theme | Refresh`), and vermilion `Compile` pill with `Ctrl+S` keycap.
+  - Upgraded empty welcome screen (*"Typeset without the guesswork."*) with **Open Folder** + **New from Template** actions.
+- **Google Auth / Cloud Backup Removed** (per user request; all local features intact)
+  - Removed `src-tauri/src/cloud.rs`, `src/cloud/`, `src/hooks/useCloudBackup.ts`, unused `open_system_browser`, unused `sha2` crate, `Sign in` pill, and `Cloud` rail tab/CSS.
+  - Moved `zip_project_bytes`, `extract_zip_safely`, and the zip-slip safety test cleanly into `src-tauri/src/project.rs` so `.zip` import/export and Submission Bundle Export remain 100% intact.
+  - Kept Windows Credential Manager (`init_credential_store`) solely for optional local AI Error Auto-Fix API keys.
+- **Liquid Glass UI + Live Blue Contours + Real Windows System Accent** (replaces earlier proofing-desk/no-blur rule per explicit user request)
+  - Rust (`src-tauri/src/platform.rs`, `lib.rs`): added `get_system_accent_color` reading `HKCU\SOFTWARE\Microsoft\Windows\DWM\AccentColor` (`AABBGGRR` → `#RRGGBB`, verified `#680081` on this PC) with `#0a84ff` fallback, zero new dependencies.
+  - Frontend (`src/project/systemTheme.ts` + tests): WCAG contrast ink calculation, automatic dark-glass lift for dark OS accents, live refresh on window focus.
+  - Styling (`src/styles.css`, `src/App.tsx`, `src/project/CodeEditor.tsx`, `src/project/Icons.tsx`): translucent `backdrop-filter: blur(26px) saturate(190%)` surfaces over drifting optical blue/cyan/accent ambient light orbs, animated `@property --contour-angle` liquid-blue pill rims on Command Trigger, Account pill, PDF Dock, and modals, Clear Glass (light) and Obsidian Glass (dark) themes, pure crisp white PDF sheets, `prefers-reduced-motion` guard.
+- **Overleaf-inspired Editing & Workflow Features** (zero new dependencies; built & verified)
+  - Rust: `src-tauri/src/project.rs` (`rename_project_file`, `delete_project_file`, `import_project_asset`, `search_project` capped at 150 hits, `export_project_zip` reusing `cloud::zip_project_bytes`, all strictly contained within project root), `src-tauri/src/compile.rs` (`draft_mode` passing `-r 0` to Tectonic for fast single-pass builds), `src-tauri/src/history.rs` (`restore_snapshot` atomic multi-file restore), registered in `src-tauri/src/lib.rs`.
+  - Frontend:
+    - Formatting toolbar (`src/project/FormatToolbar.tsx` + pure helper `src/project/formatSnippet.ts` + 6 unit tests) under the tab bar with `B` (`Ctrl+B`), `I` (`Ctrl+I`), `U` (`Ctrl+U`), `<>` (`\texttt`), `Sec`, `Sub`, bullet/numbered lists, `figure`, `Table`/`Eq` builders, `$x$`, `Cite`, `Ref`, and a grouped **Special Symbols (`Ω`)** popover (Greek, Relations, Operators, Arrows).
+    - **Files | Search** sidebar tabs (`src/project/ProjectSearchPanel.tsx`) with case-sensitive `Aa` toggle, grouped matches, and click-to-jump.
+    - Hover **Rename** (inline input with Enter/Escape/Blur double-submit guard) and **Delete** (confirmed) file actions in `src/project/FileTree.tsx`, **Import file / image** (`IconUpload`), and **Download source `.zip`** (`IconArchive`) in Files header & Command Palette.
+    - **Restore** button on every snapshot card in `src/history/BuildTimeline.tsx` (syncs open tabs from disk and clears stale auto-compile timer).
+    - **Auto-compile** (`1.4 s` edit debounce) and **Draft mode (`-r 0`)** toggles persisted in `localStorage`, shown in the formatting bar, status strip, and Command Palette.
+  - Note: Server-only Overleaf features (real-time multi-user CRDT co-editing, share links, collaborative comment threads) are intentionally not faked in this local-first desktop app.
+- **Multi-`.tex` Entry Switching Fix** (built & verified)
+  - Fixed `handleOpenFile` / tab switching / top-bar entry dropdown so clicking any standalone `.tex` file (with `\documentclass`) or selecting any `.tex` file in the dropdown automatically switches the compile target and recompiles it, while partial chapter files (without `\documentclass`) keep compiling the current root entry (e.g. `main.tex`).
+  - Added `pdf-entry-badge` (`<name>.pdf`) and explicit failed/pending file labels inside `PdfPreview.tsx` so stale last-good proofs can never be confused with the newly selected `.tex` file.
+- **V1 Enhancements & Phase 9 Prep** (all zero new dependencies; baseline committed in Git as `894d8b8`)
+  - **Bucket 1 (Core UX & Modularity):** Git initialized with baseline commit; extracted `src/hooks/{useAppSettings,useCloudBackup,useProjectSearch}.ts` and modular `src/styles/enhancements.css`; added direct Overleaf `.zip` import (`import_zip_project`, zip-slip safe, auto-strips single wrapper folder); recent projects & last-session restore; inline `ImageViewer` with pixel dimensions & DPI estimate; CodeMirror 6 Error Coach squiggles & colored gutter markers.
+  - **Bucket 2 (High-Value LaTeX Features):** Smart `\input`/`\include`/`\subfile` root detection (`detect_root_tex`); `\cite` & `\ref` hover cards (`latexHover.ts` + tests); folder create/rename/delete + drag-and-drop image import into `figures/` inserting `\includegraphics`; project-wide Find & Replace (`replace_in_project`); CodeMirror code folding (`latexFolding.ts` + tests); toggleable local LaTeX-aware spellcheck (`latexSpellcheck.ts` + tests); lightweight polling watcher for external edits.
+  - **Bucket 3 (Setlo Signature Polish):** Clean Submission Bundle Export (`export_submission_bundle` with PDF + `SUBMISSION_CHECK.txt` + junk-free source zip); per-project settings (`settings.rs` + unit test); Tectonic cache status & offline `-C` mode (`inspect_tectonic_cache`); page-by-page **Visual PDF Diff** (`PdfVisualDiff.tsx` using PDF.js + Canvas + stored snapshot PDFs).
+  - **Bucket 4 (Release Readiness):** Added `README.md`, `.github/workflows/ci.yml`, and `demo-project/` (verified clean Tectonic compile).
+- **Modernized Shell, KaTeX Math, Academic Workbench & Playwright E2E** (all approved packages pinned exact)
+  - Approved & pinned dependencies: `katex =0.19.1` (MIT), `@types/katex =0.16.8` (MIT), `@playwright/test =1.66.1` (Apache-2.0).
+  - Rust: migrated `lookup_doi_bibtex` from `curl` to `ureq =3.6.0` + added `lookup_arxiv_bibtex`, `lookup_isbn_bibtex`, and `format_bib_file` (key normalizer `authorYearKeyword`) in `refs.rs`; added IEEE / ACM / Springer / University Thesis presets, saved custom profiles (`load_check_profiles`, `save_custom_check_profile`), `orphaned_tex_files`, and `unused_packages` rules in `check.rs`; added crash-safe recovery drafts in `settings.rs`; added compile pass breakdown timings (`CompilePass`) in `compile.rs`.
+  - Window & UX polish: frameless Liquid Glass titlebar (`decorations: false` + `TitlebarControls.tsx` + minimal window permissions), floating glass `ToastStack.tsx`, `Ctrl+P` `QuickOpenModal.tsx` (+ tests), `Ctrl+Shift+Z` Zen focus mode, `SettingsModal.tsx` (font, size, tab width, autosave delay, custom accent override, custom spellcheck dictionary), and side-by-side split editor.
+  - Authoring & proofing: real **KaTeX** rendering in Equation Builder + live `$...$` / `$$...$$` / `\begin{equation}` hover previews in CodeMirror, interactive spreadsheet grid in Table Builder (add/remove rows/cols, column alignment toggles, TSV/CSV paste), arXiv/ISBN/Format `.bib` in Reference Desk, PDF outline/bookmarks drawer, direct page jump input, two-page spread view, scroll-position memory per project, and compile pass timeline strip.
+  - Playwright E2E suite added (`playwright.config.ts`, `tests/e2e/app.spec.ts`, `npm.cmd run test:e2e`) and verified in Chromium (`2 passed`, 3.0 s).
+- **Non-Destructive Multi-Variant `.tex` Compatibility Engine** (zero new dependencies)
+  - New `src-tauri/src/compat.rs` + automatic Pass 2 fallback in `src-tauri/src/compile.rs` (`compat-stage` inside temp build dir; never modifies the user's real `.tex` files and preserves 1:1 line numbers).
+  - Handles UTF-8 BOM & Windows-1252/Latin-1 decoding, pdfTeX-only primitives (`\pdfglyphtounicode`, `\pdfgentounicode`, `\pdfoutput`, `\pdfcompresslevel`, `\pdfobjcompresslevel`, `\pdfminorversion`, `\pdfinclusioncopyfonts`, `\pdfimageresolution`, `\pdfpagewidth`/`height`, `\pdfinfo`, `\pdfcatalog`, `\DeclareUnicodeCharacter`), pdfTeX encoding packages (`cmap`, `inputenc`, `T1`/`OT1 fontenc` that drop `—`/`–`), missing common packages (`multirow`, `booktabs`, `graphicx`, `tabularx`, `longtable`, `wrapfig`, `subcaption`, `adjustbox`, `listings`, `tikz`, `hyperref`, `xcolor`, `amssymb`, `amsmath`, `siunitx`, `placeins`, `ulem`, `lipsum`, `blindtext`, `fontawesome5`, `verbatim`, `enumitem`, `titlesec`, `fancyhdr`, `algorithm`, `algpseudocode`, `algorithm2e`, `float`), `\@ifundefined`-guarded `figure`/`table` fallbacks for minimal classes, and temporary `article` wrapping for bare chapter fragments without `\documentclass`.
+  - Added `missing_multirow` and `env_figure_undefined` Error Coach rules in `logparse_rules.json` + translucent `Compat mode · N` badge in `PdfPreview.tsx`.
+  - Verified against real Tectonic `0.17.0` (`kitchen_sink.tex`: `EXIT=0`, 0 missing characters).
+- **Error-Only Generative AI Auto-Fix** (zero new dependencies; no chat dock)
+  - New `src-tauri/src/ai_fix.rs` (reusing `ureq =3.6.0` + `keyring-core` + `windows-native-keyring-store`): supports **Google Gemini** (`gemini-3.5-flash-lite` via `x-goog-api-key`, auto-upgrades deprecated `gemini-2.5-flash`, filters `"thought": true` parts, enforces `responseSchema`), **OpenAI-compatible** endpoints, and **Local Ollama** (zero key, offline). API keys are stored strictly in Windows Credential Manager (never in JSON/Git/`localStorage`; round-trip verified on Windows).
+  - Strictly error-triggered: `extract_relevant_error_log` extracts high-signal `! ` / `error:` blocks from long logs (never losing mid-log errors), falls back to `entryPath` if a diagnostic points outside the project, surfaces real HTTP 4xx/5xx error messages, guards against truncated replacements, keeps a recovery draft + instant **Revert AI fix**, and runs up to 3 sequential auto-fix steps per manual compile (stopping on success, cancel, timeout, repeat error, or failure).
+  - UI wired via `src/logparse/aiApi.ts`, **AI Error Auto-Fix** section in `SettingsModal.tsx` (**Test connection**, model picker, unsaved-change warning, missing-key warning), persistent **`aiError`/`aiSummary` banners** in `ErrorCoach.tsx`, and **`AI Fix` / `AI Fix Error`** buttons in `PdfPreview.tsx` and `ErrorCoach.tsx`.
+  - Also fixed chained XeTeX compatibility fallback (up to 2 compat retries in `compile.rs` + stricter `has_documentclass` in `compat.rs`) surfaced by `DEL_ATS.log`.
+  - Fixed standalone `.tex` target detection (`viewState.ts`, `project.rs`, `compat.rs`): files with multi-line `\documentclass[...]{...}` or uncommented `\begin{document}` (even when `\documentclass` is commented out, as in `Thesis.tex`) now compile as themselves instead of silently falling back to `main.tex`, and `compat.rs` prepends a minimal `\documentclass[11pt]{article}` without duplicating `\begin{document}` / `\end{document}` or causing package option clashes.
+- Verified totals: **`npm.cmd test` (`52 passed`, 18 files)**, **`npm.cmd run build` (505 ms)**, **`cargo test` (`52 passed; 0 failed`)**, **`npm.cmd run test:e2e` (`2 passed`, 2.5 s)**.
+
+## Next
+- Restart `npm.cmd run tauri dev` to test the frameless Liquid Glass titlebar, KaTeX math hovers, table grid, arXiv/ISBN lookup, PDF outline/spread, and split editor on Windows.
+- Build and verify the Windows NSIS/MSI installer (`npm.cmd run tauri build`) on a clean PC.
+
+## Known Bugs / Notes
+- PowerShell execution policy is `Undefined`, blocking `npm.ps1`; use `npm.cmd`.
+- Tectonic emits a harmless Windows stderr line `Fontconfig error: Cannot load default config file: No such file: (null)`; filtered in live progress and Error Coach.
+- `history.rs` uses a clean JSON store for zero extra dependencies; SQLite (`rusqlite 0.44.0`, MIT) remains available as a Phase 9 upgrade.
+- `cloud.rs` seeds PKCE entropy from Rust `std::collections::hash_map::RandomState` (OS CSPRNG) + `SystemTime` hashed with SHA-256 to avoid adding an unapproved `getrandom` direct dep; switching to direct `getrandom` is a nice optional polish.
+- Real Google Sign-In was removed per user request; optional AI API keys stay strictly in Windows Credential Manager (never in files or Git).
+- `refs.rs` uses built-in `curl` (Schannel TLS on Windows 10/11) with strict DOI validation to avoid adding a Rust HTTP/TLS crate without approval.
+- Git repository initialized on `main` (baseline commit `894d8b8`).
+- Non-blocking Vite chunk-size warning on `index-*.js` (`679.34 kB`) due to CodeMirror 6 (`pdfjs-dist` is code-split).
