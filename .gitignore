@@ -1,0 +1,7 @@
+target/
+binaries/*.exe
+.setlo-cache/
+ai_config.json
+*.local
+.DS_Store
+Thumbs.db

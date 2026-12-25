@@ -1,0 +1,33 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Setlo Demo Report: Local-First LaTeX Proofing}
+\author{Setlo Student Author}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This demo project exercises multi-file \verb|\input| root detection, citations,
+cross-references, booktabs tables, math, Submission Check, and Build Timeline.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+Writing a thesis or conference paper should not fail at submission time because
+of a broken citation, narrow margin, or unembedded font.
+Prior work emphasizes local-first tooling for reproducible documents~\cite{knuth1984}.
+
+\input{chapters/results}
+
+\section{Conclusion}
+As shown in Section~\ref{sec:intro} and Table~\ref{tab:bench}, every reference
+and citation resolves cleanly under Tectonic.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}
